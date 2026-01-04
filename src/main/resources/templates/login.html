@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Student Management</title>
+  <link rel="stylesheet" th:href="@{/css/glassStyle.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="loginContainer">
+    <div class="loginCard">
+      <div class="loginLogo">
+        <i data-lucide="graduation-cap" style="width: 48px; height: 48px; color: var(--accentPrimary);"></i>
+        <h1>Student MS</h1>
+        <p>Sign In To Continue</p>
+      </div>
+      <div th:if="${param.error}" class="alertError"><i data-lucide="alert-circle"></i><span>Invalid Username Or
+          Password</span></div>
+      <div th:if="${param.logout}" class="alertSuccess"><i data-lucide="check-circle"></i><span>You Have Been Logged
+          Out</span></div>
+      <form th:action="@{/login}" method="post" class="loginForm">
+        <div class="formGroup">
+          <label class="formLabel" for="username">Username</label>
+          <input type="text" id="username" name="username" class="formControl" placeholder="Enter Your Username"
+            required autofocus>
+        </div>
+        <div class="formGroup">
+          <label class="formLabel" for="password">Password</label>
+          <input type="password" id="password" name="password" class="formControl" placeholder="Enter Your Password"
+            required>
+        </div>
+        <button type="submit" class="btn btnPrimary"><i data-lucide="log-in"></i> Sign In</button>
+      </form>
+    </div>
+  </div>
+  <script>(function () { const savedTheme = localStorage.getItem('theme'); if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); } })(); lucide.createIcons();</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Courses - Student Management</title>
+  <link rel="stylesheet" th:href="@{/css/glassStyle.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="appContainer">
+    <nav class="sidebar">
+      <div class="sidebarLogo"><i data-lucide="graduation-cap"
+          style="width: 24px; height: 24px; color: var(--accentPrimary);"></i>
+        <h1>Student MS</h1>
+      </div>
+      <ul class="navMenu">
+        <li class="navItem"><a th:href="@{/dashboard}" class="navLink"><i
+              data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+        <li class="navItem"><a th:href="@{/departments}" class="navLink"><i
+              data-lucide="building-2"></i><span>Departments</span></a></li>
+        <li class="navItem"><a th:href="@{/courses}" class="navLink active"><i
+              data-lucide="book-open"></i><span>Courses</span></a></li>
+        <li class="navItem"><a th:href="@{/students}" class="navLink"><i
+              data-lucide="users"></i><span>Students</span></a></li>
+        <li class="navItem"><a th:href="@{/professors}" class="navLink"><i
+              data-lucide="user-check"></i><span>Professors</span></a></li>
+        <li class="navItem"><a th:href="@{/classrooms}" class="navLink"><i
+              data-lucide="door-open"></i><span>Classrooms</span></a></li>
+        <li class="navItem"><a th:href="@{/enrollments}" class="navLink"><i
+              data-lucide="clipboard-list"></i><span>Enrollments</span></a></li>
+        <li class="navItem"><a th:href="@{/schedules}" class="navLink"><i
+              data-lucide="calendar"></i><span>Schedules</span></a></li>
+        <li class="navItem"><a th:href="@{/attendance}" class="navLink"><i
+              data-lucide="clock"></i><span>Attendance</span></a></li>
+        <li class="navItem"><a th:href="@{/assignments}" class="navLink"><i
+              data-lucide="file-text"></i><span>Assignments</span></a></li>
+        <li class="navItem"><a th:href="@{/announcements}" class="navLink"><i
+              data-lucide="megaphone"></i><span>Announcements</span></a></li>
+        <li class="navItem"><a th:href="@{/semesters}" class="navLink"><i
+              data-lucide="calendar-days"></i><span>Semesters</span></a></li>
+      </ul>
+      <div class="sidebarFooter">
+        <div class="userInfo">
+          <div>
+            <div class="userName" sec:authentication="name">Admin</div>
+            <div class="userRole">Administrator</div>
+          </div>
+        </div><a th:href="@{/logout}" class="btn btnSecondary btnSmall" style="width: 100%;"><i
+            data-lucide="log-out"></i><span>Sign Out</span></a>
+      </div>
+    </nav>
+    <main class="mainContent">
+      <div class="pageHeader">
+        <div>
+          <h1 class="pageTitle">Courses</h1>
+          <p class="pageSubtitle">Manage Course Offerings</p>
+        </div>
+        <a th:href="@{/courses/new}" class="btn btnPrimary"><i data-lucide="plus"></i> Add Course</a>
+      </div>
+      <div th:if="${successMessage}" class="alertSuccess"><i data-lucide="check-circle"></i><span
+          th:text="${successMessage}"></span></div>
+      <div class="searchBox">
+        <form th:action="@{/courses}" method="get" style="display: flex; gap: 12px; flex: 1;">
+          <input type="text" name="keyword" th:value="${keyword}" class="searchInput" placeholder="Search Courses...">
+          <button type="submit" class="btn btnPrimary"><i data-lucide="search"></i> Search</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="cardHeader">
+          <h3 class="cardTitle">All Courses</h3><span class="badge badgeNeutral"
+            th:text="${totalItems} + ' Total'"></span>
+        </div>
+        <table class="dataTable" th:if="${courses != null && !courses.empty}">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Title</th>
+              <th>Credits</th>
+              <th>Department</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${courses}">
+              <td><span class="badge badgePrimary" th:text="${c.code}"></span></td>
+              <td th:text="${c.title}"></td>
+              <td th:text="${c.credits}"></td>
+              <td th:text="${c.department?.name ?: 'N/A'}"></td>
+              <td class="actionButtons">
+                <a th:href="@{/courses/edit/{id}(id=${c.id})}" class="btn btnSecondary btnSmall"><i
+                    data-lucide="pencil"></i> Edit</a>
+                <a th:href="@{/courses/delete/{id}(id=${c.id})}" class="btn btnDanger btnSmall"
+                  onclick="return confirm('Are You Sure?')"><i data-lucide="trash-2"></i> Delete</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div th:if="${courses == null || courses.empty}" class="emptyState"><i data-lucide="book-open"></i>
+          <p>No Courses Found.</p>
+        </div>
+      </div>
+      <nav class="pagination" th:if="${totalPages > 1}">
+        <a th:href="@{/courses(page=${currentPage - 1}, keyword=${keyword})}" class="pageLink"
+          th:classappend="${currentPage == 0 ? 'disabled' : ''}">Previous</a>
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}"><a
+            th:href="@{/courses(page=${i}, keyword=${keyword})}" class="pageLink"
+            th:classappend="${i == currentPage ? 'active' : ''}" th:text="${i + 1}"></a></span>
+        <a th:href="@{/courses(page=${currentPage + 1}, keyword=${keyword})}" class="pageLink"
+          th:classappend="${currentPage >= totalPages - 1 ? 'disabled' : ''}">Next</a>
+      </nav>
+    </main>
+  </div>
+  <script>(function () { const savedTheme = localStorage.getItem('theme'); if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); } })(); lucide.createIcons();</script>
+</body>
+</html>

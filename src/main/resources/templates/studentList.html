@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Students - Student Management</title>
+  <link rel="stylesheet" th:href="@{/css/glassStyle.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="appContainer">
+    <nav class="sidebar">
+      <div class="sidebarLogo"><i data-lucide="graduation-cap"
+          style="width: 24px; height: 24px; color: var(--accentPrimary);"></i>
+        <h1>Student MS</h1>
+      </div>
+      <ul class="navMenu">
+        <li class="navItem"><a th:href="@{/dashboard}" class="navLink"><i
+              data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+        <li class="navItem"><a th:href="@{/departments}" class="navLink"><i
+              data-lucide="building-2"></i><span>Departments</span></a></li>
+        <li class="navItem"><a th:href="@{/courses}" class="navLink"><i
+              data-lucide="book-open"></i><span>Courses</span></a></li>
+        <li class="navItem"><a th:href="@{/students}" class="navLink active"><i
+              data-lucide="users"></i><span>Students</span></a></li>
+        <li class="navItem"><a th:href="@{/professors}" class="navLink"><i
+              data-lucide="user-check"></i><span>Professors</span></a></li>
+        <li class="navItem"><a th:href="@{/classrooms}" class="navLink"><i
+              data-lucide="door-open"></i><span>Classrooms</span></a></li>
+        <li class="navItem"><a th:href="@{/enrollments}" class="navLink"><i
+              data-lucide="clipboard-list"></i><span>Enrollments</span></a></li>
+        <li class="navItem"><a th:href="@{/schedules}" class="navLink"><i
+              data-lucide="calendar"></i><span>Schedules</span></a></li>
+        <li class="navItem"><a th:href="@{/attendance}" class="navLink"><i
+              data-lucide="clock"></i><span>Attendance</span></a></li>
+        <li class="navItem"><a th:href="@{/assignments}" class="navLink"><i
+              data-lucide="file-text"></i><span>Assignments</span></a></li>
+        <li class="navItem"><a th:href="@{/announcements}" class="navLink"><i
+              data-lucide="megaphone"></i><span>Announcements</span></a></li>
+        <li class="navItem"><a th:href="@{/semesters}" class="navLink"><i
+              data-lucide="calendar-days"></i><span>Semesters</span></a></li>
+      </ul>
+      <div class="sidebarFooter">
+        <div class="userInfo">
+          <div>
+            <div class="userName" sec:authentication="name">Admin</div>
+            <div class="userRole">Administrator</div>
+          </div>
+        </div><a th:href="@{/logout}" class="btn btnSecondary btnSmall" style="width: 100%;"><i
+            data-lucide="log-out"></i><span>Sign Out</span></a>
+      </div>
+    </nav>
+    <main class="mainContent">
+      <div class="pageHeader">
+        <div>
+          <h1 class="pageTitle">Students</h1>
+          <p class="pageSubtitle">Manage Student Records</p>
+        </div>
+        <a th:href="@{/students/new}" class="btn btnPrimary"><i data-lucide="plus"></i> Add Student</a>
+      </div>
+      <div th:if="${successMessage}" class="alertSuccess"><i data-lucide="check-circle"></i><span
+          th:text="${successMessage}"></span></div>
+      <div class="searchBox">
+        <form th:action="@{/students}" method="get" style="display: flex; gap: 12px; flex: 1;">
+          <input type="text" name="keyword" th:value="${keyword}" class="searchInput" placeholder="Search Students...">
+          <button type="submit" class="btn btnPrimary"><i data-lucide="search"></i> Search</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="cardHeader">
+          <h3 class="cardTitle">All Students</h3><span class="badge badgeNeutral"
+            th:text="${totalItems} + ' Total'"></span>
+        </div>
+        <table class="dataTable" th:if="${students != null && !students.empty}">
+          <thead>
+            <tr>
+              <th>Student ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Department</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="s : ${students}">
+              <td><span class="badge badgePrimary" th:text="${s.studentCode}"></span></td>
+              <td th:text="${s.fullName}"></td>
+              <td th:text="${s.email}"></td>
+              <td th:text="${s.department?.name ?: 'N/A'}"></td>
+              <td><span class="badge"
+                  th:classappend="${s.status.name() == 'ACTIVE' ? 'badgeSuccess' : (s.status.name() == 'GRADUATED' ? 'badgeInfo' : 'badgeDanger')}"
+                  th:text="${s.status}"></span></td>
+              <td class="actionButtons">
+                <a th:href="@{/students/view/{id}(id=${s.id})}" class="btn btnSecondary btnSmall"><i
+                    data-lucide="eye"></i> View</a>
+                <a th:href="@{/students/edit/{id}(id=${s.id})}" class="btn btnSecondary btnSmall"><i
+                    data-lucide="pencil"></i> Edit</a>
+                <a th:href="@{/students/delete/{id}(id=${s.id})}" class="btn btnDanger btnSmall"
+                  onclick="return confirm('Are You Sure?')"><i data-lucide="trash-2"></i> Delete</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div th:if="${students == null || students.empty}" class="emptyState"><i data-lucide="users"></i>
+          <p>No Students Found.</p>
+        </div>
+      </div>
+      <nav class="pagination" th:if="${totalPages > 1}">
+        <a th:href="@{/students(page=${currentPage - 1}, keyword=${keyword})}" class="pageLink"
+          th:classappend="${currentPage == 0 ? 'disabled' : ''}">Previous</a>
+        <span th:each="i : ${#numbers.sequence(0, totalPages - 1)}"><a
+            th:href="@{/students(page=${i}, keyword=${keyword})}" class="pageLink"
+            th:classappend="${i == currentPage ? 'active' : ''}" th:text="${i + 1}"></a></span>
+        <a th:href="@{/students(page=${currentPage + 1}, keyword=${keyword})}" class="pageLink"
+          th:classappend="${currentPage >= totalPages - 1 ? 'disabled' : ''}">Next</a>
+      </nav>
+    </main>
+  </div>
+  <script>(function () { const savedTheme = localStorage.getItem('theme'); if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); } })(); lucide.createIcons();</script>
+</body>
+</html>

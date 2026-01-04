@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${isEdit ? 'Edit Enrollment' : 'Add Enrollment'} + ' - Student Management'">Enrollment Form</title>
+  <link rel="stylesheet" th:href="@{/css/glassStyle.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="appContainer">
+    <nav class="sidebar">
+      <div class="sidebarLogo"><i data-lucide="graduation-cap"
+          style="width: 24px; height: 24px; color: var(--accentPrimary);"></i>
+        <h1>Student MS</h1>
+      </div>
+      <ul class="navMenu">
+        <li class="navItem"><a th:href="@{/dashboard}" class="navLink"><i
+              data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+        <li class="navItem"><a th:href="@{/departments}" class="navLink"><i
+              data-lucide="building-2"></i><span>Departments</span></a></li>
+        <li class="navItem"><a th:href="@{/courses}" class="navLink"><i
+              data-lucide="book-open"></i><span>Courses</span></a></li>
+        <li class="navItem"><a th:href="@{/students}" class="navLink"><i
+              data-lucide="users"></i><span>Students</span></a></li>
+        <li class="navItem"><a th:href="@{/professors}" class="navLink"><i
+              data-lucide="user-check"></i><span>Professors</span></a></li>
+        <li class="navItem"><a th:href="@{/classrooms}" class="navLink"><i
+              data-lucide="door-open"></i><span>Classrooms</span></a></li>
+        <li class="navItem"><a th:href="@{/enrollments}" class="navLink active"><i
+              data-lucide="clipboard-list"></i><span>Enrollments</span></a></li>
+        <li class="navItem"><a th:href="@{/schedules}" class="navLink"><i
+              data-lucide="calendar"></i><span>Schedules</span></a></li>
+        <li class="navItem"><a th:href="@{/attendance}" class="navLink"><i
+              data-lucide="clock"></i><span>Attendance</span></a></li>
+        <li class="navItem"><a th:href="@{/assignments}" class="navLink"><i
+              data-lucide="file-text"></i><span>Assignments</span></a></li>
+        <li class="navItem"><a th:href="@{/announcements}" class="navLink"><i
+              data-lucide="megaphone"></i><span>Announcements</span></a></li>
+        <li class="navItem"><a th:href="@{/semesters}" class="navLink"><i
+              data-lucide="calendar-days"></i><span>Semesters</span></a></li>
+      </ul>
+      <div class="sidebarFooter">
+        <div class="userInfo">
+          <div>
+            <div class="userName" sec:authentication="name">Admin</div>
+            <div class="userRole">Administrator</div>
+          </div>
+        </div><a th:href="@{/logout}" class="btn btnSecondary btnSmall" style="width: 100%;"><i
+            data-lucide="log-out"></i><span>Sign Out</span></a>
+      </div>
+    </nav>
+    <main class="mainContent">
+      <div class="pageHeader">
+        <div>
+          <h1 class="pageTitle" th:text="${isEdit ? 'Edit Enrollment' : 'Add New Enrollment'}">Enrollment Form</h1>
+          <p class="pageSubtitle">Fill In The Details Below</p>
+        </div>
+        <a th:href="@{/enrollments}" class="btn btnSecondary"><i data-lucide="arrow-left"></i> Back To List</a>
+      </div>
+      <div class="card">
+        <div class="cardBody">
+          <form th:action="@{/enrollments/save}" th:object="${enrollment}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="gridCols2">
+              <div class="formGroup"><label class="formLabel" for="studentId">Student</label><select id="studentId"
+                  name="studentId" class="formControl" required>
+                  <option value="">-- Select Student --</option>
+                  <option th:each="s : ${students}" th:value="${s.id}"
+                    th:text="${s.fullName + ' (' + s.studentCode + ')'}"
+                    th:selected="${enrollment.student != null && enrollment.student.id == s.id}"></option>
+                </select></div>
+              <div class="formGroup"><label class="formLabel" for="courseId">Course</label><select id="courseId"
+                  name="courseId" class="formControl" required>
+                  <option value="">-- Select Course --</option>
+                  <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"
+                    th:selected="${enrollment.course != null && enrollment.course.id == c.id}"></option>
+                </select></div>
+            </div>
+            <div class="gridCols2">
+              <div class="formGroup"><label class="formLabel" for="semester">Semester</label><input type="text"
+                  id="semester" th:field="*{semester}" class="formControl" placeholder="e.g., Spring 2026">
+                <p class="fieldError" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}"></p>
+              </div>
+              <div class="formGroup"><label class="formLabel" for="enrollmentStatus">Status</label><select
+                  id="enrollmentStatus" th:field="*{enrollmentStatus}" class="formControl">
+                  <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}"></option>
+                </select></div>
+            </div>
+            <div class="actionButtons"><button type="submit" class="btn btnPrimary"><i data-lucide="save"></i> Save
+                Enrollment</button><a th:href="@{/enrollments}" class="btn btnSecondary">Cancel</a></div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>(function () { const savedTheme = localStorage.getItem('theme'); if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); } })(); lucide.createIcons();</script>
+</body>
+</html>

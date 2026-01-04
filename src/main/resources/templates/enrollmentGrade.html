@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enter Grade - Student Management</title>
+  <link rel="stylesheet" th:href="@{/css/glassStyle.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="appContainer">
+    <nav class="sidebar">
+      <div class="sidebarLogo"><i data-lucide="graduation-cap"
+          style="width: 24px; height: 24px; color: var(--accentPrimary);"></i>
+        <h1>Student MS</h1>
+      </div>
+      <ul class="navMenu">
+        <li class="navItem"><a th:href="@{/dashboard}" class="navLink"><i
+              data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+        <li class="navItem"><a th:href="@{/departments}" class="navLink"><i
+              data-lucide="building-2"></i><span>Departments</span></a></li>
+        <li class="navItem"><a th:href="@{/courses}" class="navLink"><i
+              data-lucide="book-open"></i><span>Courses</span></a></li>
+        <li class="navItem"><a th:href="@{/students}" class="navLink"><i
+              data-lucide="users"></i><span>Students</span></a></li>
+        <li class="navItem"><a th:href="@{/professors}" class="navLink"><i
+              data-lucide="user-check"></i><span>Professors</span></a></li>
+        <li class="navItem"><a th:href="@{/classrooms}" class="navLink"><i
+              data-lucide="door-open"></i><span>Classrooms</span></a></li>
+        <li class="navItem"><a th:href="@{/enrollments}" class="navLink active"><i
+              data-lucide="clipboard-list"></i><span>Enrollments</span></a></li>
+        <li class="navItem"><a th:href="@{/schedules}" class="navLink"><i
+              data-lucide="calendar"></i><span>Schedules</span></a></li>
+        <li class="navItem"><a th:href="@{/attendance}" class="navLink"><i
+              data-lucide="clock"></i><span>Attendance</span></a></li>
+        <li class="navItem"><a th:href="@{/assignments}" class="navLink"><i
+              data-lucide="file-text"></i><span>Assignments</span></a></li>
+        <li class="navItem"><a th:href="@{/announcements}" class="navLink"><i
+              data-lucide="megaphone"></i><span>Announcements</span></a></li>
+        <li class="navItem"><a th:href="@{/semesters}" class="navLink"><i
+              data-lucide="calendar-days"></i><span>Semesters</span></a></li>
+      </ul>
+      <div class="sidebarFooter">
+        <div class="userInfo">
+          <div>
+            <div class="userName" sec:authentication="name">Admin</div>
+            <div class="userRole">Administrator</div>
+          </div>
+        </div><a th:href="@{/logout}" class="btn btnSecondary btnSmall" style="width: 100%;"><i
+            data-lucide="log-out"></i><span>Sign Out</span></a>
+      </div>
+    </nav>
+    <main class="mainContent">
+      <div class="pageHeader">
+        <div>
+          <h1 class="pageTitle">Enter Grade</h1>
+          <p class="pageSubtitle">Record Student Performance</p>
+        </div>
+        <a th:href="@{/enrollments}" class="btn btnSecondary"><i data-lucide="arrow-left"></i> Back To List</a>
+      </div>
+      <div class="card">
+        <div class="cardHeader">
+          <h3 class="cardTitle">Enrollment Details</h3>
+        </div>
+        <div class="cardBody">
+          <table class="dataTable">
+            <tr>
+              <td><strong>Student</strong></td>
+              <td th:text="${enrollment.student?.fullName ?: 'N/A'}"></td>
+            </tr>
+            <tr>
+              <td><strong>Course</strong></td>
+              <td th:text="${enrollment.course?.title ?: 'N/A'}"></td>
+            </tr>
+            <tr>
+              <td><strong>Semester</strong></td>
+              <td th:text="${enrollment.semester}"></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="cardBody">
+          <form th:action="@{/enrollments/grade/{id}(id=${enrollment.id})}" method="post">
+            <input type="hidden" name="id" th:value="${enrollment.id}">
+            <div class="gridCols2">
+              <div class="formGroup"><label class="formLabel" for="score">Score (0-100)</label><input type="number"
+                  id="score" name="score" class="formControl" min="0" max="100" step="0.1" placeholder="Enter Score"
+                  th:value="${enrollment.score}"></div>
+              <div class="formGroup"><label class="formLabel" for="enrollmentStatus">Status</label><select
+                  id="enrollmentStatus" name="enrollmentStatus" class="formControl">
+                  <option th:each="st : ${T(com.vak.sm.model.EnrollmentStatus).values()}" th:value="${st}"
+                    th:text="${st}" th:selected="${enrollment.enrollmentStatus == st}"></option>
+                </select></div>
+            </div>
+            <div class="actionButtons"><button type="submit" class="btn btnPrimary"><i data-lucide="save"></i> Save
+                Grade</button><a th:href="@{/enrollments}" class="btn btnSecondary">Cancel</a></div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>(function () { const savedTheme = localStorage.getItem('theme'); if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); } })(); lucide.createIcons();</script>
+</body>
+</html>

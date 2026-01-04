@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Student Management</title>
+  <link rel="stylesheet" th:href="@{/css/glassStyle.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="appContainer">
+    <nav class="sidebar">
+      <div class="sidebarLogo"><i data-lucide="graduation-cap"
+          style="width: 24px; height: 24px; color: var(--accentPrimary);"></i>
+        <h1>Student MS</h1>
+      </div>
+      <ul class="navMenu">
+        <li class="navItem"><a th:href="@{/dashboard}" class="navLink active"><i
+              data-lucide="layout-dashboard"></i><span>Dashboard</span></a></li>
+        <li class="navItem"><a th:href="@{/departments}" class="navLink"><i
+              data-lucide="building-2"></i><span>Departments</span></a></li>
+        <li class="navItem"><a th:href="@{/courses}" class="navLink"><i
+              data-lucide="book-open"></i><span>Courses</span></a></li>
+        <li class="navItem"><a th:href="@{/students}" class="navLink"><i
+              data-lucide="users"></i><span>Students</span></a></li>
+        <li class="navItem"><a th:href="@{/professors}" class="navLink"><i
+              data-lucide="user-check"></i><span>Professors</span></a></li>
+        <li class="navItem"><a th:href="@{/classrooms}" class="navLink"><i
+              data-lucide="door-open"></i><span>Classrooms</span></a></li>
+        <li class="navItem"><a th:href="@{/enrollments}" class="navLink"><i
+              data-lucide="clipboard-list"></i><span>Enrollments</span></a></li>
+        <li class="navItem"><a th:href="@{/schedules}" class="navLink"><i
+              data-lucide="calendar"></i><span>Schedules</span></a></li>
+        <li class="navItem"><a th:href="@{/attendance}" class="navLink"><i
+              data-lucide="clock"></i><span>Attendance</span></a></li>
+        <li class="navItem"><a th:href="@{/assignments}" class="navLink"><i
+              data-lucide="file-text"></i><span>Assignments</span></a></li>
+        <li class="navItem"><a th:href="@{/announcements}" class="navLink"><i
+              data-lucide="megaphone"></i><span>Announcements</span></a></li>
+        <li class="navItem"><a th:href="@{/semesters}" class="navLink"><i
+              data-lucide="calendar-days"></i><span>Semesters</span></a></li>
+      </ul>
+      <div class="sidebarFooter">
+        <div class="userInfo">
+          <div>
+            <div class="userName" sec:authentication="name">Admin</div>
+            <div class="userRole">Administrator</div>
+          </div>
+        </div><a th:href="@{/logout}" class="btn btnSecondary btnSmall" style="width: 100%;"><i
+            data-lucide="log-out"></i><span>Sign Out</span></a>
+      </div>
+    </nav>
+    <main class="mainContent">
+      <div class="pageHeader">
+        <div>
+          <h1 class="pageTitle">Dashboard</h1>
+          <p class="pageSubtitle">Welcome To Student Management System</p>
+        </div>
+        <div class="headerActions"><button class="themeToggle" onclick="toggleTheme()" title="Toggle Theme"><i
+              data-lucide="moon" id="themeIcon"></i></button></div>
+      </div>
+      <div class="statsGrid">
+        <div class="statCard">
+          <div class="statHeader">
+            <div class="statIcon green"><i data-lucide="users"></i></div>
+          </div>
+          <div class="statValue" th:text="${stats.totalStudents}">0</div>
+          <div class="statLabel">Total Students</div>
+        </div>
+        <div class="statCard">
+          <div class="statHeader">
+            <div class="statIcon blue"><i data-lucide="book-open"></i></div>
+          </div>
+          <div class="statValue" th:text="${stats.totalCourses}">0</div>
+          <div class="statLabel">Total Courses</div>
+        </div>
+        <div class="statCard">
+          <div class="statHeader">
+            <div class="statIcon yellow"><i data-lucide="clipboard-list"></i></div>
+          </div>
+          <div class="statValue" th:text="${stats.totalEnrollments}">0</div>
+          <div class="statLabel">Total Enrollments</div>
+        </div>
+        <div class="statCard">
+          <div class="statHeader">
+            <div class="statIcon purple"><i data-lucide="building-2"></i></div>
+          </div>
+          <div class="statValue" th:text="${stats.totalDepartments}">0</div>
+          <div class="statLabel">Departments</div>
+        </div>
+        <div class="statCard">
+          <div class="statHeader">
+            <div class="statIcon cyan"><i data-lucide="user-check"></i></div>
+          </div>
+          <div class="statValue" th:text="${stats.activeStudents}">0</div>
+          <div class="statLabel">Active Students</div>
+        </div>
+        <div class="statCard">
+          <div class="statHeader">
+            <div class="statIcon red"><i data-lucide="trending-up"></i></div>
+          </div>
+          <div class="statValue" th:text="${stats.averageScore}">0</div>
+          <div class="statLabel">Average Score</div>
+        </div>
+      </div>
+      <div class="chartsGrid">
+        <div class="chartCard">
+          <h3 class="chartTitle">Students By Department</h3>
+          <div class="chartContainer"><canvas id="studentsByDeptChart"></canvas></div>
+        </div>
+        <div class="chartCard">
+          <h3 class="chartTitle">Grade Distribution</h3>
+          <div class="chartContainer"><canvas id="gradeDistChart"></canvas></div>
+        </div>
+        <div class="chartCard">
+          <h3 class="chartTitle">Courses By Department</h3>
+          <div class="chartContainer"><canvas id="coursesByDeptChart"></canvas></div>
+        </div>
+        <div class="chartCard">
+          <h3 class="chartTitle">Student Status Distribution</h3>
+          <div class="chartContainer"><canvas id="studentStatusChart"></canvas></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script th:inline="javascript">
+    const studentsByDept = /*[[${studentsByDepartment}]]*/ {};
+    const gradeDistribution = /*[[${gradeDistribution}]]*/ {};
+    const coursesByDept = /*[[${coursesByDepartment}]]*/ {};
+    const studentStatus = /*[[${studentStatusDistribution}]]*/ {};
+    const savedTheme = localStorage.getItem('theme');
+    const isDark = !savedTheme || savedTheme !== 'light';
+    const darkChartColors = ['#047857', '#1e40af', '#a16207', '#b91c1c', '#6d28d9', '#0e7490', '#be185d', '#c2410c'];
+    const lightChartColors = ['#6ee7b7', '#93c5fd', '#fde047', '#fca5a5', '#c4b5fd', '#67e8f9', '#f9a8d4', '#fdba74'];
+    const chartColors = isDark ? darkChartColors : lightChartColors;
+    const textColor = isDark ? 'rgba(255,255,255,0.7)' : 'rgba(15,23,42,0.7)';
+    const gridColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)';
+    const chartOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: textColor, padding: 16, font: { size: 12 } } } } };
+    new Chart(document.getElementById('studentsByDeptChart'), { type: 'doughnut', data: { labels: Object.keys(studentsByDept), datasets: [{ data: Object.values(studentsByDept), backgroundColor: chartColors, borderWidth: 0 }] }, options: chartOptions });
+    new Chart(document.getElementById('gradeDistChart'), { type: 'bar', data: { labels: Object.keys(gradeDistribution), datasets: [{ label: 'Students', data: Object.values(gradeDistribution), backgroundColor: chartColors, borderRadius: 6 }] }, options: { ...chartOptions, scales: { y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }, x: { ticks: { color: textColor }, grid: { display: false } } } } });
+    new Chart(document.getElementById('coursesByDeptChart'), { type: 'polarArea', data: { labels: Object.keys(coursesByDept), datasets: [{ data: Object.values(coursesByDept), backgroundColor: chartColors.map(c => c + 'cc') }] }, options: { ...chartOptions, scales: { r: { ticks: { color: textColor }, grid: { color: gridColor } } } } });
+    const statusColors = isDark ? ['#047857', '#4b5563', '#1e40af', '#b91c1c'] : ['#6ee7b7', '#9ca3af', '#93c5fd', '#fca5a5'];
+    new Chart(document.getElementById('studentStatusChart'), { type: 'pie', data: { labels: Object.keys(studentStatus), datasets: [{ data: Object.values(studentStatus), backgroundColor: statusColors, borderWidth: 0 }] }, options: chartOptions });
+    function toggleTheme() { const html = document.documentElement; const currentTheme = html.getAttribute('data-theme'); const newTheme = currentTheme === 'light' ? 'dark' : 'light'; html.setAttribute('data-theme', newTheme); localStorage.setItem('theme', newTheme); location.reload(); }
+    (function () { if (savedTheme) { document.documentElement.setAttribute('data-theme', savedTheme); } })();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
